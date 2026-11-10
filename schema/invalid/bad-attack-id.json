@@ -1,0 +1,13 @@
+{
+  "schema_version": "0.1.0",
+  "finding_id": "00000000-0000-4000-8000-000000000000",
+  "source_module": "castellan-soc",
+  "source_tool": "suricata",
+  "timestamp": "2026-10-01T00:00:00Z",
+  "category": "detection",
+  "severity": "low",
+  "title": "Malformed technique ID",
+  "attack_techniques": ["TA0007"],
+  "evidence": { "signature_id": 1 },
+  "sanitized": true
+}

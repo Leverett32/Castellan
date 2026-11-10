@@ -1,0 +1,15 @@
+# Never commit raw or unsanitized data
+data/raw/
+*.raw.pcap
+*.raw.json
+eve.json
+*.log
+
+# Local secrets and environment
+.env
+*.key
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/

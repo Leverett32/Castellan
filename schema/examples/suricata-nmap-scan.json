@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.1.0",
+  "finding_id": "3f6c2a1e-9b7d-4c1a-8e2f-5a4b3c2d1e0f",
+  "source_module": "castellan-soc",
+  "source_tool": "suricata",
+  "timestamp": "2026-10-08T12:19:32.624152Z",
+  "category": "detection",
+  "severity": "medium",
+  "title": "ET SCAN Suspicious inbound to mySQL port 3306",
+  "description": "Single SYN to MySQL from the attacker host during an nmap -sV -sC service scan of the lab target. One packet, no response. Part of a burst of alerts from the same source; on its own it is low-confidence.",
+  "attack_techniques": ["T1046"],
+  "network": {
+    "src_ip": "192.0.2.1",
+    "src_port": 35911,
+    "dest_ip": "192.0.2.101",
+    "dest_port": 3306,
+    "protocol": "TCP",
+    "zone": "lab"
+  },
+  "evidence": {
+    "signature_id": 2010937,
+    "signature": "ET SCAN Suspicious inbound to mySQL port 3306",
+    "category": "Potentially Bad Traffic",
+    "source_severity": 2,
+    "flow_id": 1273340389959998,
+    "rule_ref": "ET Open ruleset (sid 2010937, rev 3)",
+    "raw_ref": "pcaps/nmap-sV-sC.pcap"
+  },
+  "status": "new",
+  "sanitized": true
+}

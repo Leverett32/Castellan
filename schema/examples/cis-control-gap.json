@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.1.0",
+  "finding_id": "8a1d4e2b-3c5f-4b6a-9d7e-0f1a2b3c4d5e",
+  "source_module": "cis-v8-audit",
+  "source_tool": "cis-v8-audit (future)",
+  "timestamp": "2026-10-01T02:20:00Z",
+  "category": "control_gap",
+  "severity": "high",
+  "title": "Telnet exposed on a lab asset",
+  "description": "Illustrative example showing how a future CIS v8 audit finding fits the same schema.",
+  "cis_safeguards": ["4.8"],
+  "network": { "dest_ip": "192.0.2.20", "dest_port": 23, "protocol": "TCP", "zone": "lab" },
+  "sanitized": true
+}

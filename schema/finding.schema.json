@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Leverett32/castellan-soc/schema/finding.schema.json",
+  "title": "Castellan Finding",
+  "description": "Shared finding format emitted by Castellan modules (SOC detections now, CIS v8 audit tool later).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "finding_id",
+    "source_module",
+    "source_tool",
+    "timestamp",
+    "category",
+    "severity",
+    "title",
+    "sanitized"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "finding_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "source_module": {
+      "enum": [
+        "castellan-soc",
+        "cis-v8-audit",
+        "network-scanner"
+      ]
+    },
+    "source_tool": {
+      "type": "string",
+      "minLength": 1,
+      "description": "e.g. suricata, splunk, security_scanner.py"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "category": {
+      "enum": [
+        "detection",
+        "vulnerability",
+        "control_gap"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "informational",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "description": {
+      "type": "string"
+    },
+    "attack_techniques": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$"
+      },
+      "uniqueItems": true
+    },
+    "cis_safeguards": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9]{1,2}\\.[0-9]{1,2}$"
+      },
+      "uniqueItems": true
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "src_ip": {
+          "type": "string"
+        },
+        "src_port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "dest_ip": {
+          "type": "string"
+        },
+        "dest_port": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "zone": {
+          "type": "string",
+          "description": "Logical zone name, e.g. lab, trusted. Never a real subnet."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signature_id": {
+          "type": "integer"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "rule_ref": {
+          "type": "string",
+          "description": "Path to the detection rule in this repo"
+        },
+        "raw_ref": {
+          "type": "string",
+          "description": "Path to the sanitized pcap or log excerpt"
+        },
+        "flow_id": {
+          "type": "integer",
+          "description": "Suricata flow_id; groups alerts from the same connection"
+        },
+        "category": {
+          "type": "string",
+          "description": "Rule category from the source tool, e.g. 'Potentially Bad Traffic'"
+        },
+        "source_severity": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 4,
+          "description": "Suricata alert.severity as emitted (1 = highest). Mapped to the top-level severity field."
+        }
+      }
+    },
+    "enrichment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "geo_country": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "asn": {
+          "type": "integer"
+        },
+        "passive_os": {
+          "type": "string",
+          "description": "p0f fingerprint guess"
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "new",
+        "triaged",
+        "false_positive",
+        "closed"
+      ],
+      "default": "new"
+    },
+    "sanitized": {
+      "type": "boolean",
+      "description": "Must be true for anything committed to this repo."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "detection"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "attack_techniques",
+          "evidence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "category": {
+            "const": "control_gap"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "cis_safeguards"
+        ]
+      }
+    }
+  ]
+}
