@@ -5,7 +5,7 @@ A purple-team detection lab: attacks are emulated from Kali, detected by Suricat
 Part of **Castellan**, a home security operations platform. Findings use a shared schema so the upcoming CIS Controls v8 audit tool can feed into the same view.
 
 ## Status
-In progress. Target completion: November 8, 2026.
+In progress. Internal target: late November 2026 (re-baselined after a planned pause).
 
 | Milestone | Status |
 |---|---|

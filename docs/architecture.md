@@ -4,7 +4,8 @@
 A purple-team detection lab. Attacks are emulated from Kali against a deliberately vulnerable target, detected by Suricata, investigated in Splunk, and emitted as findings in a shared schema. Every detection is tested automatically in CI against a recorded packet capture.
 
 ## Scope
-**In scope (v1, due 2026-11-08):**
+**In scope v1,** **Status:** In active development. Infrastructure complete (sensor, SIEM,
+hardening, tuning); detection engineering and case study in progress.
 - Suricata network IDS watching an isolated lab network
 - Splunk ingestion of Suricata `eve.json` and a triage dashboard
 - Five MITRE ATT&CK techniques emulated and detected
@@ -63,3 +64,30 @@ Every rule change runs against every pcap on GitHub's runners. A rule that stops
 ## Open questions
 - Splunk license: developer license vs. Splunk Free (Free disables scheduled alerts).
 - Which five techniques are final (candidates: T1046, T1190, T1110, backdoor bind shell, a command-and-control callback).
+
+## Lab addressing (static)
+
+Both lab VMs use static addresses so detections and the sensor's BPF
+filter stay valid across reboots and snapshot restores. DHCP leases on
+the host-only network were reassigning addresses, which silently broke
+HOME_NET and left the sensor "running but not detecting."
+
+| Host | Address | Notes |
+|---|---|---|
+| Sensor (Suricata + Splunk) | 192.168.56.10/24 | netplan static; cloud-init network config disabled |
+| Target (Metasploitable2) | 192.168.56.20/24 | /etc/network/interfaces static |
+
+HOME_NET is pinned to 192.168.56.20/32 so Emerging Threats rules fire in
+the external-to-home direction.
+
+## Time handling
+
+Suricata logs in UTC (eve.json timestamps end in +0000). Splunk is left
+to display in UTC on purpose, matching SOC practice, so events line up
+regardless of the analyst's local time or daylight-saving changes.
+
+## Splunk Web transport
+
+Splunk Web is served over plain HTTP. Acceptable because the sensor sits
+on an isolated host-only network with no route to the home LAN or
+internet. Enabling HTTPS on Splunk Web is on the hardening backlog.
