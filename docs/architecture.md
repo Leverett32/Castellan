@@ -91,3 +91,24 @@ regardless of the analyst's local time or daylight-saving changes.
 Splunk Web is served over plain HTTP. Acceptable because the sensor sits
 on an isolated host-only network with no route to the home LAN or
 internet. Enabling HTTPS on Splunk Web is on the hardening backlog.
+
+## Out of scope for this module
+
+The broader Castellan vision includes capabilities that are deliberately
+NOT part of this SOC module, so the module stays focused and shippable.
+The shared findings schema is the contract that lets these connect later.
+
+- **Adversary attribution with a confidence score.** This module performs
+  GeoIP/ASN/OS-fingerprint *enrichment* and MITRE ATT&CK mapping only.
+  That is not attribution: naming a threat actor with a confidence level
+  requires curated intel feeds and a scoring methodology, which this lab
+  does not claim.
+- **Automated network assessments triggered by incident reports.** Belongs
+  to the separate CIS Controls v8 audit tool, which emits the same findings
+  schema so results combine.
+- **Automated data backups with integrity verification.** Belongs to the
+  home-lab storage infrastructure. The only related control here is the
+  data-integrity checking on the Splunk index, which hashes log data at
+  ingestion.
+- **Smart-home and utility/environmental monitoring.** Later Castellan
+  phases, pending sensor hardware.
