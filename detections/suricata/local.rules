@@ -1,0 +1,50 @@
+# Castellan SOC — custom detection rules
+# Local SID range 92000000+ to avoid collision with ET Open (2000000-2999999).
+#
+# Each rule maps to a MITRE ATT&CK technique and is tested in CI by replaying
+# the matching pcap in pcaps/ and asserting the signature fires.
+
+# ---------------------------------------------------------------------------
+# sid:92000001  Pipeline test — fires on any ICMP. Not a real detection.
+# Used to prove capture + logging work end to end before trusting ET output.
+# ---------------------------------------------------------------------------
+alert icmp any any -> $HOME_NET any ( \
+    msg:"CASTELLAN PIPELINE TEST - ICMP to lab target"; \
+    sid:92000001; rev:1; \
+    metadata:castellan pipeline-test; \
+)
+
+# ---------------------------------------------------------------------------
+# sid:92000010  T1190 — vsftpd 2.3.4 backdoor trigger (CVE-2011-2523)
+# The backdoor opens when an FTP USER command contains a smiley ":)".
+# ET Open produced NO alert for this in testing — this closes that gap.
+# Detect the trigger on the FTP control channel (port 21), the reliable
+# signal, rather than the backdoor shell on 6200 which may not open.
+# ---------------------------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET 21 ( \
+    msg:"CASTELLAN T1190 vsftpd 2.3.4 backdoor trigger (USER contains :))"; \
+    flow:established,to_server; \
+    content:"USER "; depth:5; nocase; \
+    content:":)"; distance:0; within:40; \
+    classtype:attempted-admin; \
+    reference:cve,2011-2523; \
+    sid:92000010; rev:1; \
+    metadata:castellan attack T1190, mitre_technique_id T1190; \
+)
+
+# ---------------------------------------------------------------------------
+# sid:92000020  T1110 — SSH brute force (connection-rate threshold)
+# ET Open logged the Hydra run as flows but did NOT alert. This fires when a
+# single external host opens many SSH connections in a short window.
+# threshold: track by_src, >=15 new connections in 60s -> one alert per window.
+# Tune the count/seconds against the captured pcap in Phase 5 testing.
+# ---------------------------------------------------------------------------
+alert tcp $EXTERNAL_NET any -> $HOME_NET 22 ( \
+    msg:"CASTELLAN T1110 Possible SSH brute force (high connection rate)"; \
+    flow:to_server; \
+    flags:S; \
+    threshold:type both, track by_src, count 15, seconds 60; \
+    classtype:attempted-recon; \
+    sid:92000020; rev:1; \
+    metadata:castellan attack T1110, mitre_technique_id T1110; \
+)

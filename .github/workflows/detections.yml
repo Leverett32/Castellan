@@ -1,0 +1,20 @@
+name: Detection Replay
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Suricata
+        run: |
+          sudo add-apt-repository -y ppa:oisf/suricata-stable
+          sudo apt-get update
+          sudo apt-get install -y suricata
+
+      - name: Replay attack pcaps and assert detections fire
+        run: bash tests/replay_detections.sh
